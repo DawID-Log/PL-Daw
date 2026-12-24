@@ -18,12 +18,10 @@ def checkArgumentNumber():
         print("Usage: ./your_program.sh tokenize <filename>", file=sys.stderr)
         exit(1)
 
-def checkCharEqualErrorToken(char, numberLine, token):
-    if char.find(token) > -1:
-        print(f"[line {numberLine + 1}] Error: Unexpected character: {char}", file=sys.stderr)
-        return True
-    return False
-    
+def reportUnexpectedCharacter(char, numberLine):
+    print(f"[line {numberLine + 1}] Error: Unexpected character: {char}", file=sys.stderr)
+    return True
+
 def checkUnterminatedString(line, numberLine):
     if (line.count("\"") % 2) != 0:
         print(f"[line {numberLine + 1}] Error: Unterminated string.", file=sys.stderr)
