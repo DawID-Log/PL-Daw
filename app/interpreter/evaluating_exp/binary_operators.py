@@ -1,42 +1,28 @@
-from contextvars import Token
 from app.interpreter.evaluating_exp.boolean import isEqual
-from app.interpreter.runtime_error.errors import checkNumberBinaryOp, checkStringBinaryOp
+from app.interpreter.runtime_error.errors import checkDivisor, checkNumberOperands, checkSumOperands
 from app.utility.token_type import TokenType
 
-def evaluateBinaryOperators(token: Token, leftToken: Token, rightToken: Token):
-    if leftToken.lexeme.isdigit() or rightToken.lexeme.isdigit():
-        return evaluateNumbers(token, leftToken.lexeme, rightToken.lexeme)
-    else:
-        return evaluateString(token, leftToken.lexeme, rightToken.lexeme)
+def evaluateBinaryOperator(operatorType, left, right):
+    if operatorType == TokenType.EQUAL_EQUAL.name:
+        return isEqual(left, right)
+    if operatorType == TokenType.BANG_EQUAL.name:
+        return not isEqual(left, right)
+    if operatorType == TokenType.PLUS.name:
+        checkSumOperands(left, right)
+        return left + right
 
-def evaluateNumbers(token: Token, leftOp, rightOp):
-    checkNumberBinaryOp(token, leftOp, rightOp)
-    leftOpConverted = float(leftOp)
-    rightOpConverted = float(rightOp)
-    if token.type == TokenType.MINUS.name:
-        return leftOpConverted - rightOpConverted
-    elif token.type == TokenType.SLASH.name:
-        return leftOpConverted / rightOpConverted
-    elif token.type == TokenType.STAR.name:
-       return leftOpConverted * rightOpConverted
-    elif token.type == TokenType.PLUS.name:
-        return leftOpConverted + rightOpConverted
-    elif token.type  == TokenType.GREATER:
-        return leftOpConverted > rightOpConverted
-    elif token.type  == TokenType.GREATER_EQUAL:
-        return leftOpConverted >= rightOpConverted
-    elif token.type  == TokenType.LESS:
-        return leftOpConverted < rightOpConverted
-    elif token.type  == TokenType.LESS_EQUAL:
-        return leftOpConverted <= rightOpConverted
-    elif token.type == TokenType.BANG_EQUAL:
-        return not isEqual(leftOpConverted, rightOpConverted)
-    elif token.type  == TokenType.EQUAL_EQUAL:
-        return isEqual(leftOpConverted, rightOpConverted)    
-    return None
-
-def evaluateString(token: Token, leftOp, rightOp):
-    checkStringBinaryOp(token, leftOp, rightOp)
-    if token.type == TokenType.PLUS.name:
-        return leftOp + rightOp
-    
+    checkNumberOperands(left, right)
+    if operatorType == TokenType.MINUS.name:
+        return left - right
+    if operatorType == TokenType.STAR.name:
+        return left * right
+    if operatorType == TokenType.SLASH.name:
+        checkDivisor(right)
+        return left / right
+    if operatorType == TokenType.GREATER.name:
+        return left > right
+    if operatorType == TokenType.GREATER_EQUAL.name:
+        return left >= right
+    if operatorType == TokenType.LESS.name:
+        return left < right
+    return left <= right

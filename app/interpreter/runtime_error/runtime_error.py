@@ -1,8 +1,8 @@
-from contextvars import Token
+SYNTAX_ERROR_CODE = 65
+RUNTIME_ERROR_CODE = 70
 
-class RuntimeError(RuntimeError):
-    token: Token
-    
-    def __init__(self, token: Token, msg: str):
-        super(msg)
-        self.token = token
+class InterpreterError(Exception):
+    exitCode = RUNTIME_ERROR_CODE
+
+class SyntaxProblem(InterpreterError):
+    exitCode = SYNTAX_ERROR_CODE

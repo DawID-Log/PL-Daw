@@ -1,17 +1,6 @@
-from app.utility.token_type import TokenType
-
 def isTruthy(value):
-    if value == None or value == TokenType.NIL.name.lower(): return False
-    if type(convertBoolean(value)) == bool:
-        return convertBoolean(value)
-    return True
+    return value is not None and value is not False
 
-def isEqual(leftOp, rightOp):
-    if leftOp == None and rightOp == None: return True
-    if leftOp == None: return False
-    return convertBoolean(leftOp) == convertBoolean(rightOp)
-
-def convertBoolean(value):
-    if value == "true": return True
-    elif value == "false": return False
-    return None
+def isEqual(left, right):
+    # In Python True == 1.0: here values of different types are never equal
+    return type(left) == type(right) and left == right

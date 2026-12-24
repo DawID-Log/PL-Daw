@@ -1,48 +1,5 @@
 from enum import Enum
 
-def acceptedLiterals(type = "base"): 
-    if type == "base":
-        return [
-            TokenType.NUMBER.name,
-            TokenType.IDENTIFIER.name,
-            TokenType.STRING.name,
-            TokenType.TRUE.name, 
-            TokenType.FALSE.name,       
-            TokenType.NIL.name, 
-        ]
-    elif type == "unaryOp":
-        return [
-            TokenType.MINUS.name,
-            TokenType.BANG.name
-        ]
-    elif type == "binaryOp":
-        return [
-            TokenType.MINUS.name,
-            TokenType.PLUS.name,
-            TokenType.STAR.name,
-            TokenType.SLASH.name,
-            TokenType.GREATER.name,
-            TokenType.GREATER_EQUAL.name,
-            TokenType.LESS.name,
-            TokenType.LESS_EQUAL.name,
-            TokenType.BANG_EQUAL.name,
-            TokenType.EQUAL_EQUAL.name
-        ]
-    elif type == "numericExpression":
-        return [
-            TokenType.NUMBER.name,
-            TokenType.MINUS.name,
-            TokenType.PLUS.name,
-            TokenType.STAR.name,
-            TokenType.SLASH.name,
-            TokenType.GREATER.name,
-            TokenType.GREATER_EQUAL.name,
-            TokenType.LESS.name,
-            TokenType.LESS_EQUAL.name,
-            TokenType.BANG_EQUAL.name,
-            TokenType.EQUAL_EQUAL.name
-        ]
-
 class TokenType(Enum):
     # Single-character tokens.
     LEFT_PAREN = "(", 
