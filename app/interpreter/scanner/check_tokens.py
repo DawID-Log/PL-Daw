@@ -103,43 +103,20 @@ def checkOperatorTokens(char, line, lineIndex, position, tokens):
     return 0
 
 def checkNumberTokens(char, line, lineIndex, position, tokens):
-    if char.isnumeric():
-        actualPosition = position
-        subStringAct = line[actualPosition:]
-        numberResult = 0
-        stringResult = ""
-        lenResult = 1
-        subStringNum = re.findall(r"\d+\.\d+", subStringAct)
-        if len(subStringNum) > 0:
-            numberResult = subStringNum[0]
-            stringResult = subStringNum[0]
-            lenResult = len(stringResult)
-            if subStringNum[0].find(".00") > -1:
-                stringResult = subStringNum[0][:len(subStringNum[0]) - 1]
-                lenResult = len(stringResult) + 1
-        else:
-            subStringNum = re.findall(r"\d+\.", subStringAct)
-            if len(subStringNum) > 0: 
-                lenResult = len(subStringNum[0]) - 1
-                numberResult = int(subStringNum[0][:lenResult])
-                stringResult = subStringNum[0] + "0"
-            else:
-                subStringNum = re.findall(r"\d+", subStringAct)
-                if len(subStringNum) > 0: 
-                    numberResult = subStringNum[0]
-                    stringResult = subStringNum[0] + ".0"
-                    lenResult = len(stringResult) - 2
-        
-        token = Token(
-            msg = f"{TokenType.NUMBER.name} {numberResult} {stringResult}",
-            type = TokenType.NUMBER.name,
-            lexeme = numberResult,
-            line = None,
-            literal = stringResult,
-        )
-        tokens.append(token)
-        return lenResult
-    return 0
+    number = re.match(r"[0-9]+(\.[0-9]+)?", line[position:])
+    if not number:
+        return 0
+    lexeme = number.group()
+    integerPart, _, decimalPart = lexeme.partition(".")
+    literal = f"{integerPart}.{decimalPart.rstrip('0') or '0'}"
+    tokens.append(Token(
+        msg = f"{TokenType.NUMBER.name} {lexeme} {literal}",
+        type = TokenType.NUMBER.name,
+        lexeme = lexeme,
+        line = None,
+        literal = literal,
+    ))
+    return len(lexeme)
 
 def checkReservedToken(line, indexChar, tokens):
     reservedTokens = [
@@ -159,13 +136,13 @@ def checkReservedToken(line, indexChar, tokens):
         TokenType.TRUE.name, 
         TokenType.VAR.name, 
         TokenType.WHILE.name]
-    substring = line[indexChar:].split()
+    word = re.match(r"[a-zA-Z_][a-zA-Z0-9_]*", line[indexChar:])
     for token in reservedTokens:
-        if len(substring) > 0 and token.lower() == substring[0]:
+        if word and token.lower() == word.group():
             tokens.append(Token(
-                msg = f"{token} {substring[0]} null",
+                msg = f"{token} {word.group()} null",
                 type = token,
-                lexeme = substring[0],
+                lexeme = word.group(),
                 line = None,
                 literal = "",
             ))

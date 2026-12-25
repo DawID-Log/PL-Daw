@@ -2,7 +2,7 @@ from app.classes.token import Token
 from app.interpreter.scanner.check_identifier import checkIdentifier
 from app.interpreter.scanner.check_parentheses import checkBraces, checkParentheses
 from app.interpreter.scanner.check_tokens import checkNumberTokens, checkOperatorTokens, checkReservedToken, checkSingleTokens
-from app.utility.managment_error import checkCharEqualErrorToken, checkUnterminatedString
+from app.utility.managment_error import reportUnexpectedCharacter, checkUnterminatedString
 from app.utility.token_type import TokenType
 
 def startScanner(file_contents):
@@ -22,7 +22,6 @@ def startScanner(file_contents):
             char = line[indexChar]
             statusFlow = 0
             statusPipeline = []
-            checkErrorToken(char, lineIndex, statusError)
             statusPipeline.append(checkParentheses(char, tokens))
             statusPipeline.append(checkBraces(char, tokens))
             statusPipeline.append(checkSingleTokens(char, tokens))
@@ -33,18 +32,14 @@ def startScanner(file_contents):
                 if statusFlow == 0: statusFlow = checkIdentifier(line, indexChar, tokens)
 
             # CHECK NEXT STEP
-            if statusFlow == 0 or statusFlow == None: statusFlow = 1
+            if not statusFlow:
+                isRecognized = True in statusPipeline or char.isspace()
+                if not isRecognized: statusError.append(reportUnexpectedCharacter(char, lineIndex))
+                statusFlow = 1
             indexChar += statusFlow
         statusError.append(checkUnterminatedString(line, lineIndex))
     endOfFile(tokens, statusError)
     return tokens
-
-def checkErrorToken(char, numberLine, statusError):
-    statusError.append(checkCharEqualErrorToken(char, numberLine, "$"))
-    statusError.append(checkCharEqualErrorToken(char, numberLine, "#"))
-    statusError.append(checkCharEqualErrorToken(char, numberLine, "@"))
-    statusError.append(checkCharEqualErrorToken(char, numberLine, "%"))
-    statusError.append(checkCharEqualErrorToken(char, numberLine, "&"))
 
 def endOfFile(tokens = [], statusError = []):
     token = Token(

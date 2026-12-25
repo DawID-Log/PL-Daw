@@ -36,6 +36,11 @@ Running the help command provides a detailed description of the various commands
 You can replace `your_program_name.sh` with the actual name of your program, which functions as both a compiler and an interpreter. After deciding on the file name, you can chain together two commands:
 
 - **tokenize**: This command returns the tokens generated during the scanning phase, effectively breaking down the input characters into manageable pieces.
-- **evaluate**: This command returns the result of evaluating expressions and processing the tokens after the `tokenize` command. (Note: Running `evaluate` automatically triggers `tokenize` first.)
+- **evaluate**: This command returns the result of evaluating expressions and processing the tokens after the `tokenize` command. (Note: Running `evaluate` automatically triggers `tokenize` first.) It evaluates one expression per file, with the usual precedence: brackets, then `-` and `!`, then `*` and `/`, then `+` and `-`, then comparisons. Example: `2 + 3 * 4` gives `14`.
 
 Additionally, the supported languages have the following file extensions: `.daw` and `.lox` (reference to the volume).
+
+# Tests
+```sh
+python3 -m unittest discover tests
+```
